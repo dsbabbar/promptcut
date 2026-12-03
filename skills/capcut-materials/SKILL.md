@@ -5,6 +5,8 @@ description: Find CapCut music, sound effects, fonts, text effects, text templat
 
 # Search CapCut materials
 
+After each successful CapCut account tool call, follow the **CapCut credit rewards** section of the `capcut-connect` skill.
+
 Call `search_capcut_material` with:
 
 - `type` (required): one of `music`, `sound_effect`, `font`, `text_effect`, `text_template`, `video_effect`, `face_effect`, `transition`, `filter`

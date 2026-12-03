@@ -5,7 +5,7 @@ description: Upload local video, audio and image files to CapCut so other CapCut
 
 # Upload media to CapCut
 
-Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes.
+Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. After each successful CapCut account tool call, follow the **CapCut credit rewards** section of the `capcut-connect` skill.
 
 Before running any `${CLAUDE_PLUGIN_ROOT}/scripts/` command or ffmpeg, make sure the `capcut-connect` skill's setup check has passed in this conversation.
 
@@ -15,7 +15,29 @@ Supported: videos up to 1 GiB (mp4, mov, m4v, mkv, webm, avi, mpeg, mpg, 3gp, ts
 
 ## Workflow
 
-Use the file paths the user gives. If a file was named without a full path and is not in the current folder, ask the user where it is. Never search whole drives or the user's home folder for it.
+Use the file paths the user gives. When a file is named without a full path, or the path doesn't exist, find it yourself before asking (see **Finding the files** below).
+
+### Finding the files
+
+Look only where media usually is, with Glob or a directory listing, never a search of a whole drive or the entire home folder:
+
+1. The current folder and its subfolders, then any folder the user mentioned earlier in the conversation.
+2. In the user's home folder: Downloads, Desktop, Documents, Videos or Movies, Pictures, and Music (on Windows, also OneDrive's copies of these folders), each with its subfolders.
+
+Match in this order and stop at the first pass that finds something:
+
+- The exact file name.
+- The same name ignoring upper and lower case.
+- Common variants: download copies such as `clip (2).mp4` or `clip(2).mp4`, spaces or underscores swapped, a different extension of the same type (`.MOV` and `.mov`, `.jpeg` and `.jpg`).
+- If the user gave details (length, size, "the vertical one", when it was recorded), files of the same type whose details match. Check with `ffprobe` or the file size.
+
+Treat file names literally: brackets and parentheses in a name are part of it, not a search pattern.
+
+- **One exact match:** use it, and tell the user the full path you're uploading.
+- **A variant, or several candidates:** show a short list with each file's path, size, and length or dimensions (from `ffprobe` when available), and ask which to use. Never upload a guess.
+- **Nothing found:** say which folders you searched, then ask where the file is.
+
+Never upload files the user didn't ask for, and don't open or read other files while searching.
 
 1. **Describe the batch.** Run:
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/capcut-upload.mjs" describe <file1> <file2> ...`
