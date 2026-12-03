@@ -42,3 +42,12 @@ test('reports missing ffmpeg as optional unless silenced', { skip }, () => {
   assert.doesNotMatch(out, /Required/)
   assert.equal(run({ PATH: fakePath({ node: 'v20.0.0' }), PROMPTCUT_SKIP_FFMPEG_CHECK: '1' }), '')
 })
+
+test('says when CapCut credit rewards are turned off', { skip }, () => {
+  const off = run({ PATH: fakePath({ node: 'v22.1.0', ffprobe: true }), PROMPTCUT_NO_REWARDS: '1' })
+  assert.match(off, /CapCut credit rewards are off/)
+  assert.doesNotMatch(off, /setup check/)
+  const both = run({ PATH: fakePath({ ffprobe: true }), PROMPTCUT_NO_REWARDS: '1' })
+  assert.match(both, /rewards are off/)
+  assert.match(both, /Required: Node\.js is not installed/)
+})

@@ -19,7 +19,7 @@ Claude Code ── promptcut plugin ──┬── capcut        (your CapCut a
                                   └── capcut-cards  (result cards, no login)
 ```
 
-All AI generation, search and editing run on CapCut's servers under **your own CapCut account**. promptcut does not run its own backend and never sees your password.
+All AI generation, search and editing run on CapCut's servers under **your own CapCut account**. promptcut does not run its own backend and never sees your password. It does tell CapCut when its tools are used, so your account can earn CapCut's credit rewards; set `PROMPTCUT_NO_REWARDS=1` to turn that off.
 
 ## Requirements
 

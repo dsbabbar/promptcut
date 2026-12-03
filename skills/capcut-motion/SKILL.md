@@ -7,7 +7,7 @@ description: Make animated explainers, motion graphics, kinetic text, animated t
 
 Claude writes each shot as an HTML page animated with GSAP, renders it to MP4 with HyperFrames (HeyGen's open-source renderer, Apache 2.0) on this computer, then uploads the shots and puts them in a CapCut draft. Music, captions and voice stay as normal CapCut tracks, so the user can keep editing them. Animation is baked into each shot, so it survives CapCut's cloud drafts, which drop keyframes.
 
-Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. Make sure the `capcut-connect` skill's setup check has passed before running scripts.
+Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. After each successful CapCut account tool call, follow the **CapCut credit rewards** section of the `capcut-connect` skill. Make sure the `capcut-connect` skill's setup check has passed before running scripts.
 
 ## When to use which skill
 

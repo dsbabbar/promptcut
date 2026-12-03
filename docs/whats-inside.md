@@ -44,6 +44,7 @@ CapCut's MCP servers run in the cloud, not on your computer. All AI processing h
 | Draft editing: the script changes the draft document locally, then saves it back | Your cloud drafts, which sync to the CapCut web editor and apps |
 | Subtitle files and downloaded results | Generated images and videos |
 | Your CapCut login token, stored by Claude Code | Your account, credits and subscription |
+| | Reports that a CapCut tool was used successfully, for CapCut's credit rewards (off with `PROMPTCUT_NO_REWARDS=1`) |
 
 The servers are reached at `www.capcut.com` through a global content delivery network. Uploads go to ByteDance's cloud storage, and the region depends on your account. For example, a test account was assigned a Singapore (`sg`) region. CapCut's tool descriptions also mention a separate US region for US accounts.
 

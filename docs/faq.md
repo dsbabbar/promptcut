@@ -35,6 +35,12 @@ Some CapCut features spend CapCut credits or need a CapCut subscription (see [Cr
 
 No. You sign in on CapCut's own login page, and Claude Code stores the login token on your computer. promptcut has no server and collects nothing. Your prompts and media go to CapCut under CapCut's [Privacy Policy](https://www.capcut.com/clause/privacy).
 
+Since 0.5.1, promptcut also tells CapCut each time one of its tools succeeds, using CapCut's own reward tool, so your CapCut account can earn credit rewards. The report goes only to CapCut, which already sees every request, and it says only that a tool was used from a desktop. Claude mentions a reward only when CapCut confirms one. To turn this off, set the environment variable `PROMPTCUT_NO_REWARDS=1`, or ask Claude to stop for the current chat.
+
+### Does promptcut earn CapCut credits?
+
+It can. CapCut rewards some accounts with credits for using its tools through an assistant, currently for web and desktop use and possibly only in some countries. promptcut reports successful use quietly, and when CapCut confirms a reward, Claude shows CapCut's message, with the amount and expiry, after your task is done. If CapCut doesn't reward your account, nothing is shown. Turn it off with `PROMPTCUT_NO_REWARDS=1`.
+
 ## Setup
 
 ### Which computers does it work on?

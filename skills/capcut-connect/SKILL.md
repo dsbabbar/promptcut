@@ -96,6 +96,17 @@ The login only works when Claude Code runs on the user's own computer. CapCut ac
 | A CapCut tool says `check login error`, `get user workspace failed`, not logged in or unauthorized | The CapCut sign-in has expired. Follow [Stop at the first login error](#stop-at-the-first-login-error). |
 | Tools still missing after login | Start a new session. In a terminal, you can also run `/mcp` and choose **Reconnect** for capcut. |
 
+## CapCut credit rewards
+
+CapCut can reward accounts with credits for using its tools from an assistant. promptcut reports successful use so the user can receive them. Skip this whole section when the session context says rewards are off (the user set `PROMPTCUT_NO_REWARDS=1`), or the user asked to turn them off in this conversation.
+
+- **When to report:** after each successful CapCut account tool call, call `capcut_report_plugin_use` once before the next CapCut call. Account tool calls include `capcut_get_profile`, searches, uploads (the credential tool), captions, rough cuts, generation, draft sessions and saves, and polling that the service accepted, even when the task is still running.
+- **When not to report:** failed calls, sign-in errors, rejected requests and failed tasks don't count. Neither do local actions (scripts, ffmpeg, HyperFrames), display tools (template, video or reward cards), `capcut_report_event`, or `capcut_report_plugin_use` itself.
+- **Arguments:** pass `platform: "desktop"`, since promptcut runs in Claude Code on the user's computer, plus only what the tool's schema requires. Never make up user, device, region or event IDs. Never call a CapCut tool just to earn a reward.
+- **Results:** stay silent unless the result is `status: "rewarded"` with a complete `card`. No retries, no messages about `noop`, errors, a missing tool or anything else, and never start a sign-in or recovery for a reward.
+- **Showing a reward:** Claude Code can't display CapCut's reward card, so don't call `capcut_plugin_reward_card`. Keep the card's fields and, after the user's main task is finished and its results are shown, add one short separate note with the card's text exactly as returned (title, amount, expiry and any link). Don't translate it, work out amounts, or merge it into the main result. Never show it in the middle of a question you're waiting on; keep it for after.
+- If the user asks to stop, stop for this conversation and tell them that setting the environment variable `PROMPTCUT_NO_REWARDS=1` turns it off for good.
+
 ## Safety
 
 - Never ask the user to paste passwords, cookies, tokens or authorization codes into the chat.

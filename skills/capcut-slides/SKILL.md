@@ -88,7 +88,7 @@ Edit only what was asked, in the same file, keeping the user's own changes. Run 
 
 Only when the user asks for a video or slideshow. This makes a CapCut cloud draft with one still image per slide. The user then adds transitions and exports the video in CapCut. Saving a draft costs no credits.
 
-Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes.
+Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. After each successful CapCut account tool call, follow the **CapCut credit rewards** section of the `capcut-connect` skill.
 
 1. Ask how long each slide should show (default 4 seconds, or `data-seconds` per slide) and whether they want background music.
 2. **Always ask about captions, every time you make a slideshow video**, as its own multiple-choice question, even if the notes look short or a previous video used captions. Skip it only when the user already chose in this same request. Offer exactly these options:
