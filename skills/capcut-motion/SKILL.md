@@ -111,7 +111,7 @@ Tell the user what's editable: in CapCut they can reorder, trim, swap or remove 
 
 ## One MP4 instead of a draft
 
-If the user wants a single file (or isn't signed in to CapCut): from `source/`, render the whole film from its root timeline, `motion.mjs hf render --output ../exports/film.mp4 --quality delivery`. Rendered shots can also be joined with ffmpeg's concat demuxer (`ffmpeg -f concat -safe 0 -i list.txt -c copy film.mp4`), since shots from one project share codec, size and frame rate. Add music only from a file the user supplies (CapCut library music can't be downloaded): `ffmpeg -i film.mp4 -i music.mp3 -map 0:v -map 1:a -c:v copy -af "afade=t=out:st=<end-2>:d=2" -shortest final.mp4`. Probe the result and watch it before handing it over.
+If the user wants a single file of the assembled draft, with its CapCut music and captions, render the saved draft with the `capcut-render` skill. If they aren't signed in to CapCut, or want only the animation: from `source/`, render the whole film from its root timeline, `motion.mjs hf render --output ../exports/film.mp4 --quality delivery`. Rendered shots can also be joined with ffmpeg's concat demuxer (`ffmpeg -f concat -safe 0 -i list.txt -c copy film.mp4`), since shots from one project share codec, size and frame rate. Add music only from a file the user supplies (CapCut library music can't be downloaded): `ffmpeg -i film.mp4 -i music.mp3 -map 0:v -map 1:a -c:v copy -af "afade=t=out:st=<end-2>:d=2" -shortest final.mp4`. Probe the result and watch it before handing it over.
 
 ## Errors
 
