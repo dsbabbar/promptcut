@@ -19,7 +19,7 @@ Claude Code ── promptcut skills ── CapCut MCP server (your account)
 ```
 
 1. Claude uploads your footage to CapCut (`capcut-upload`).
-2. CapCut's services do the heavy lifting: AI rough cuts, speech recognition, image and video generation, template and material search.
+2. CapCut's services do the heavy lifting: cloud rendering, speech recognition, voiceovers, image and video generation, template and material search.
 3. Claude reads the cloud draft as an STDraft document, edits it locally (`scripts/stdraft.mjs`), and saves it back. CapCut validates every save and rejects broken drafts.
 4. You review and export in the CapCut web editor or the desktop app.
 
@@ -60,7 +60,7 @@ CapCut stores desktop projects in its `Projects/com.lveditor.draft` folder: unde
 | **CapCut open while editing?** | Yes, fine. Your own saves win and Claude re-applies its edit on the newer version. | **No.** CapCut must be closed, or it can overwrite Claude's changes with its own copy. |
 | **AI features** | CapCut AI: rough cuts, image and video generation, auto captions, template and material search | None from CapCut. Analysis uses local tools and Claude's own judgment. |
 | **Cost** | Some features spend CapCut credits (always quoted first, except rough cuts) | No CapCut credits |
-| **Cut precision** | CapCut's AI rough cut, or clip-level edits by Claude | Frame and word-level cuts from transcripts and silence detection (repeats, false starts, long pauses) |
+| **Cut precision** | Clip-level cuts planned by Claude from frames and transcripts, checked with CapCut preview frames | Frame and word-level cuts from transcripts and silence detection (repeats, false starts, long pauses) |
 | **Effects and grading** | Text, captions, audio, clips and overlays, transitions, CapCut filters, video and face effects, text templates. No keyframes or color adjustment yet. | Anything the desktop format can express that Claude can learn from your existing projects: keyframes (for example a dolly zoom), per-clip color adjustments, multiple audio tracks |
 | **Fonts and media** | CapCut library fonts and materials (`vimo://` IDs) | Fonts, sound effects and media already on your computer |
 | **Validation** | CapCut validates every save and rejects invalid drafts | No validation until you open the project. A wrong value can load but look wrong. |
@@ -83,7 +83,7 @@ CapCut stores desktop projects in its `Projects/com.lveditor.draft` folder: unde
 **Cons**
 - Needs a CapCut account, sign-in and uploads
 - Editing covers text, captions, audio and main-track clips only for now
-- Rough cuts and some features use credits
+- Generation and some features use credits
 - Recognition limits apply (for example, short phrases in a second language can be missed)
 
 ### Local project mode
@@ -106,7 +106,7 @@ CapCut stores desktop projects in its `Projects/com.lveditor.draft` folder: unde
 
 | Situation | Best fit |
 | --- | --- |
-| You have rough footage and want a quick AI first cut | promptcut (AI rough cut) |
+| You have rough footage and want a quick first cut | promptcut (rough cut, rendered by CapCut) |
 | You need images or short clips generated from an idea | promptcut (generation) |
 | You want template ideas, trending music or CapCut fonts | promptcut (templates, materials) |
 | Captions or subtitles for a talking video | promptcut (auto captions, SRT export) |
@@ -120,7 +120,7 @@ CapCut stores desktop projects in its `Projects/com.lveditor.draft` folder: unde
 
 The two modes can share inputs and outputs:
 - Use promptcut for the ideas and assets (templates, music choices, generated B-roll, captions as SRT files), then build the precise edit in local project mode.
-- Use promptcut for an AI rough cut and captions, then finish effects and color by hand in the CapCut desktop app.
+- Use promptcut for a rough cut and captions, then finish effects and color by hand in the CapCut desktop app.
 
 Moving one project between the two automatically (for example, editing a cloud draft's local copy) has not been tested. Treat cloud drafts and local projects as separate.
 

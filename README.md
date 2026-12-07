@@ -8,8 +8,8 @@
 
 promptcut is a **Claude Code plugin**: one installable package. CapCut runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for AI assistants, and promptcut connects Claude Code to it. promptcut does not include an MCP server of its own. The plugin adds:
 
-- **11 skills:** instructions that teach Claude the right CapCut workflows and rules
-- **6 scripts:** local helpers for uploads, draft editing, subtitle files, saving results, slide decks and motion videos
+- **12 skills:** instructions that teach Claude the right CapCut workflows and rules
+- **7 scripts:** local helpers for uploads, draft editing, rough cuts, subtitle files, saving results, slide decks and motion videos
 - **1 hook:** a setup check that runs when a chat starts
 
 See [What's inside promptcut](docs/whats-inside.md) for how the pieces fit together.
@@ -82,7 +82,7 @@ Questions? See the [FAQ](docs/faq.md) and [Known issues](docs/known-issues.md). 
 | Video generation | "Make a 5-second clip of waves at sunset" | Available |
 | Material search | "Find upbeat background music and a bold title font" | Available |
 | Auto captions | "Add English captions to this video and give me an SRT" | Available |
-| AI rough cut | "Cut these clips into a 30-second highlight reel" | Available |
+| Rough cuts | "Cut these clips into a 30-second highlight reel" | Rebuilt in 0.6.0: Claude looks at the clips and transcript, proposes the cut, builds the draft and checks it with preview frames (CapCut retired its AI Lab rough cut). Not yet checked with a real account |
 | Local uploads | "Use ./footage/intro.mp4 as the reference" | Available |
 | Draft editing | "Add the music and captions to my draft" | Available (drafts sync to every CapCut app signed in to your account) |
 | Overlays and styling | "Put my logo bottom-right, fill the background behind the landscape clip with a blur, and give the title a black outline" | Available |
@@ -93,6 +93,7 @@ Questions? See the [FAQ](docs/faq.md) and [Known issues](docs/known-issues.md). 
 | Canvas, blend and cutout | "Make this a 9:16 reel, blend the light-leak clip in with Screen and cut me out of the background" | Available (Screen blend fixed in 0.4.1; cutout shows in the desktop app) |
 | Slide decks | "Make a 10-slide pitch deck from these notes and export a PDF" | New: HTML decks with presenter view; PDF, PNG and PowerPoint export |
 | Slideshow video | "Turn this deck into a video with calm music" | New: builds a CapCut draft with one image per slide |
+| Voiceovers and clean-up | "Add a warm narrator reading this script" or "remove the wind noise from my interview" | New in 0.6.0: CapCut text-to-speech voices and noise removal. Not yet checked with a real account |
 | Cloud rendering | "Render the finished video" or "check how the captions look" | New in 0.6.0: CapCut renders the draft to an MP4 on its servers (Claude saves it on your computer), or renders still frames for Claude to check its work. Not yet checked with a real account |
 | Motion videos | "Make a 20-second animated explainer of how our referral program works, 9:16, with upbeat music" | New in 0.5.0: shots written as HTML and rendered with HyperFrames on your computer, assembled into a CapCut draft. Not yet checked with a real account |
 
@@ -128,7 +129,6 @@ These are things promptcut doesn't do yet. For problems on CapCut's side, such a
 - **Draft editing** covers text and its styling (including text effects and vertical text), captions with word timings, text templates, music, sound effects, video clips and still images (on the main track or as overlays), transitions, filters, video and face effects, crop, background fill, blend modes, background removal, size, rotation, opacity, the canvas shape, lowering the music under speech, and constant speed and speed ramps. Animation over time (keyframes, such as a slow zoom or a fade-in) and text boxes aren't kept by CapCut's cloud drafts yet; see [Known issues](docs/known-issues.md). CapCut's material search has no caption templates or text bubbles, so promptcut can only reuse one you've already applied in the draft. Stickers, clip and text animations, masks, chroma key and colour adjustments must be added in the CapCut editor.
 - **Captions for mixed-language videos** may miss short phrases in the second language. promptcut never fills gaps with its own translation; it tells you which parts have no captions.
 - **Fonts:** promptcut sets a CapCut library font on text it adds, so it looks the same in the web editor and the desktop app. Text without a font, or with a local font saved by the desktop app, can wrap differently between the two.
-- **AI rough cuts** may use subscription credits and do not show a quote before starting.
 - **Slide decks:** PowerPoint exports show each slide as a picture, so the text can't be edited in PowerPoint (speaker notes are included). Decks use Google Fonts, which need an internet connection unless the fonts are installed.
 - **Upload permission:** Claude Code asks before running CapCut's upload-credential tool, because it issues short-lived upload keys.
 

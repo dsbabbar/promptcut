@@ -67,10 +67,11 @@ CapCut built these servers for AI assistants. The official CapCut x Codex plugin
 | `capcut-materials` | Find music, sound effects, fonts and effects |
 | `capcut-generate` | Generate images or short videos, with credit quotes first |
 | `capcut-captions` | Transcribe speech and get captions or SRT/VTT files |
-| `capcut-rough-cut` | Have CapCut's AI cut footage into a first edit |
+| `capcut-rough-cut` | Have Claude cut your clips into an edit: it watches them, proposes the cut, builds and checks the draft |
 | `capcut-upload` | Send local videos, audio and images to CapCut |
 | `capcut-draft` | Add or change text, captions, music, clips and images in a CapCut draft |
 | `capcut-slides` | Make, present and export slide decks, and turn a deck into a CapCut slideshow video |
+| `capcut-voice` | Make voiceovers with CapCut's text-to-speech voices, and remove background noise from recordings |
 | `capcut-render` | Render a draft to a finished MP4 on CapCut's servers, or render preview frames so Claude can check its edits |
 | `capcut-motion` | Make animated explainers, titles and motion graphics with HyperFrames, assembled into a CapCut draft |
 
@@ -86,6 +87,7 @@ You don't need to name a skill. Describe what you want, and Claude picks the rig
 | `scripts/download-media.mjs` | Saves generated images and videos from expiring links to a local folder |
 | `scripts/slides.mjs` | Creates and checks HTML slide decks, exports them to PDF, PNG or PowerPoint with your installed Chrome or Edge, and plans slideshow drafts. Uses `slides-runtime.js` (the viewer built into each deck) and `slides-pptx.mjs` (the PowerPoint writer). |
 
+| `scripts/cut.mjs` | Turns a rough-cut plan into draft operations, moving each clip's captions and speech timing onto the new timeline |
 | `scripts/motion.mjs` | Sets up and runs a pinned HyperFrames release (HeyGen's open-source renderer) for motion videos, checks rendered shots and turns a shot plan into draft operations. Only local commands run; cloud rendering and publishing are refused. |
 
 They use only Node.js's built-in modules, so there is nothing to `npm install`. The exception is motion videos: `motion.mjs setup` downloads HyperFrames and its Chrome once, into `~/.cache/promptcut`, after asking you.

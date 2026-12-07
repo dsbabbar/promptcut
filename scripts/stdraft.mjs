@@ -759,19 +759,20 @@ const OPERATIONS = {
     return `Added ${added.length} caption${added.length > 1 ? "s" : ""}${template ? ' with a caption template' : ''} on layer ${layer}`
   },
 
-  // {op, source: "sid://..." (searched music) | "vid://..." | "vimo://..." | "tos://...", start_ms?, duration_ms?,
-  // source_start_ms? (where in the track to start, e.g. the chorus), kind?: "music" | "sound", volume?,
+  // {op, id?, source: "sid://..." (searched music) | "vid://..." | "vimo://..." | "tos://...", start_ms?, duration_ms?,
+  // source_start_ms? (where in the track to start, e.g. the chorus), kind?: "music" | "sound" | "voice", volume?,
   // fade_in_ms?, fade_out_ms?, loop?}
   add_audio(draft, op) {
     const source = requireSource(op.source, ['sid', 'vid', 'vimo', 'tos'])
     const start = requireMs(op.start_ms ?? 0, 'start_ms')
     const duration = requireMs(op.duration_ms ?? Math.max(1, draftDuration(draft) - start), 'duration_ms', { min: 1 })
     const from = requireMs(op.source_start_ms ?? 0, 'source_start_ms')
-    if (op.kind !== undefined && !['music', 'sound'].includes(op.kind)) throw new Error('kind must be music or sound')
-    const id = uniqueId(draft, 'audio')
-    const attributes = { source, volume: op.volume ?? 1, auto_loop: op.loop ?? (op.kind !== 'sound'), 'end.ms': from + duration }
+    if (op.kind !== undefined && !['music', 'sound', 'voice'].includes(op.kind)) throw new Error('kind must be music, sound or voice')
+    const id = chooseId(draft, op.id, 'audio')
+    // Music loops by default; sound effects and voice (narration, cleaned-up recordings) play once.
+    const attributes = { source, volume: op.volume ?? 1, auto_loop: op.loop ?? (op.kind === undefined || op.kind === 'music'), 'end.ms': from + duration }
     if (from) attributes['start.ms'] = from
-    if (op.kind) attributes.meta_type = op.kind === 'sound' ? 'SOUND' : 'MUSIC'
+    if (op.kind) attributes.meta_type = { music: 'MUSIC', sound: 'SOUND', voice: 'TTS' }[op.kind]
     if (op.fade_in_ms) attributes['fade_in.ms'] = requireMs(op.fade_in_ms, 'fade_in_ms')
     if (op.fade_out_ms) attributes['fade_out.ms'] = requireMs(op.fade_out_ms, 'fade_out_ms')
     draft.segments.push({

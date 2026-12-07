@@ -1,40 +1,76 @@
 ---
 name: capcut-rough-cut
-description: Create an AI rough cut with CapCut from video clips and images, such as cutting footage to a target length, assembling a highlight reel or restructuring a video's story. Use only when the user wants footage cut, assembled or restructured, not for adding captions or music to an unchanged video.
+description: Cut the user's video clips and photos into a finished edit, such as a highlight reel, a vlog, a short for social media, a tightened talk or interview, or a story restructured from footage. Claude watches the material, proposes a cut, builds it as a CapCut draft, checks it with preview frames and can render the MP4. Use when footage should be cut, assembled or restructured, not for adding captions or music to an unchanged video.
 ---
 
-# AI rough cut with CapCut
+# Rough cuts: Claude cuts the footage
 
-Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes.
+Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. Make sure the `capcut-connect` skill's setup check has passed before running scripts or ffmpeg.
 
-CapCut's editing agent builds a first cut from uploaded clips and images, sometimes asking for decisions along the way.
+Claude makes the editing decisions itself: it looks at the clips, reads what's said, proposes the cut, builds it as a CapCut draft, checks it and fixes it. This replaces CapCut's AI Lab rough cut, which CapCut stopped using for new edits in its v36 plugin. Don't call `capcut_ailab_start_edit`; continue an AI Lab task only if one was already started in this conversation.
 
-**CapCut is retiring this tool.** Since its v36 plugin (December 2026), CapCut tells its own assistant not to start new AI Lab rough cuts with `capcut_ailab_start_edit`, and only to continue existing ones. The tool may still work, but CapCut no longer builds on it and could switch it off. If starting an edit fails with an unknown-tool, unsupported or retired error, tell the user plainly, and offer to build the cut with the `capcut-draft` skill instead: choose the shots from the clips (looking at frames and any transcript), propose the order and timings, and build the draft once they agree.
+## 1. Brief
 
-## Inputs
+Reuse what the user said. Ask only what blocks a sensible proposal, at most two questions:
 
-- **Media:** each clip or image must be uploaded with the `capcut-upload` skill first. Videos use their `vid` and images their ImageX `uri` as `resource_id`. Each needs a unique `file_name` with its extension. Supported formats: videos avi, flv, m4v, mkv, mov, mp4, webm; images jpg, jpeg, png, webp.
-- **Instructions:** what to make, including target length, platform, style, story and pacing, in the user's words.
+- **Goal and length:** "a 30-second reel", "under a minute", "the best 3 moments".
+- **Shape:** 9:16 for Reels, TikTok and Shorts; 16:9 for YouTube and presentations; 1:1 for feeds. Default to the shape of most of the clips.
+- **Story and tone:** chronological, hook first, best moments, a tutorial in steps, a talk tightened; calm, upbeat, funny.
+- **Extras:** captions, music, titles, narration. Captions are worth suggesting whenever people speak.
 
-## Workflow
+## 2. Understand the material
 
-1. Call `capcut_ailab_start_edit` with `assets` (in the user's order) and `query`. Keep the returned editing `session_id`.
-2. Call `capcut_ailab_poll_edit_progress` with `session_id` and `after_event_id: "0"`. After each response, use its `next_event_id` for the next poll. Poll until the task finishes or needs input, and pass on progress messages briefly.
-3. **When the task asks for a decision** (an editing plan or a question):
-   - Wait until that turn of the task has finished (`loop_turn_completed`), so you have the whole plan. Show the user CapCut's plan text exactly as written, in order, with the available options. Don't rewrite it as your own summary or a table.
-   - Wait for their answer. Don't submit anything until the user actually replies.
-   - Submit with `capcut_ailab_submit_plan_response`: `session_id`, `card_id` and `after_event_id` from the plan's `editing_plan_response` when the event has one, otherwise from the plan card's `context`. Pass the user's exact words (or the option they chose) as `response_text`. If the card carries a `state_capability`, pass it unchanged wherever the tool's fields accept it.
-   - **Refresh first** when the plan is marked `requires_refresh: true`, has no `state_capability`, or the conversation was interrupted since it was shown: poll the same task again from `after_event_id: "0"`, find that same pending plan, and use the `next_event_id` from that poll as `after_event_id`. Never make up a cursor from the card's own event ID. If the plan is no longer pending, or a newer one replaced it, show the current plan and ask again. Never send the old answer to a different plan.
-   - If the tool says the response was already submitted, or fails a state check, report it. Don't work around it. Then resume polling with the returned session and cursor.
-4. **When a video is ready,** show the user its preview link, duration and any editor link. If the user asked for background music, check that the cut has it (the event or the draft has an audio track). If it doesn't, say so and add it afterwards with `capcut-draft`. Optionally call `video_preview` (match it by name: CapCut now serves it from `capcut`, and older setups from `capcut-cards`) with the event's `context` and `resources` unchanged to get the finished draft. Keep the editing `session_id`, the event ID and the draft for follow-up work.
+Start uploading the clips with `capcut-upload` right away (it takes longer than looking). Meanwhile, for each clip:
 
-Never submit the same plan response twice. If unsure whether a response went through, poll first.
+1. **Facts:** `ffprobe` for length, size, rotation and whether it has sound.
+2. **Pictures:** make one contact sheet per clip and look at it:
+   `ffmpeg -v error -i <clip> -vf "fps=1/<step>,scale=320:-1,tile=4x3" -frames:v 1 <tmp>/<clip>-sheet.jpg`
+   with `<step>` so the 12 tiles cover the clip (its length in seconds divided by 12, at least 1). For a clip where timing matters, find scene changes: `ffmpeg -i <clip> -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep pts_time`. Look closer at a moment with `ffmpeg -ss <seconds> -i <clip> -frames:v 1 <tmp>/frame.jpg`.
+3. **Speech:** when people talk, get a transcript with word timings through `capcut-captions` (recognition on the uploaded `vid`). Keep the utterances per `vid`, in the clip's own time. The transcript decides talk edits: keep whole sentences, drop false starts, repeats and long pauses.
+4. **Photos:** upload them too; a photo is a shot with a length you choose (`add_image`).
 
-Claude Code cannot display CapCut's interactive cards. If a tool result says to wait for the user to click a card or button, ignore that instruction: ask the question in the chat and submit the answer yourself. Never tell the user to click a card.
+Write down what you actually saw and heard per clip (subject, action, quality, best moments with times). Never describe a moment you haven't looked at.
+
+## 3. Propose the cut
+
+Show one table and wait for an OK (skip the wait only if the user said to go ahead without one):
+
+| # | Shot id | Clip | From | To | Seconds | What's in it | Why here |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+
+Then one line each for: total length, shape, captions, music (style, not a specific track yet), titles or narration. Cut on action or at the end of a sentence, keep each shot long enough to read (1.5 seconds or more, longer for speech), put the strongest moment first for social video, and match the requested length within a couple of seconds. After the OK, changes the user asks for later are made directly.
+
+## 4. Build the draft
+
+1. Write `<tmp>/cut.json`:
+
+   ```json
+   {
+     "shots": [
+       { "id": "hook", "vid": "<vid>", "source_start_ms": 4000, "source_end_ms": 6200 },
+       { "id": "intro", "vid": "<vid>", "source_start_ms": 1200, "source_end_ms": 5800, "transition": { "source": "vimo://<id>" } }
+     ],
+     "transcripts": { "<vid>": [ { "text": "...", "start_time": 1500, "end_time": 2600, "words": [ ... ] } ] },
+     "captions": { "font": "vimo://<id>" },
+     "music": { "source": "sid://<id>", "volume": 0.5, "fade_out_ms": 1500 }
+   }
+   ```
+
+   Use the transcripts exactly as recognition returned them, per `vid`. `music` from `capcut-materials`; it dips automatically under the kept speech (set `"duck": false` to turn that off). Add `"voice"` entries for narration from the `capcut-voice` skill. Leave out `captions` or `music` if not wanted. Photos and anything else go in afterwards with normal `capcut-draft` operations.
+2. `node "${CLAUDE_PLUGIN_ROOT}/scripts/cut.mjs" ops --plan <tmp>/cut.json --out <tmp>/ops.json` writes the operations: shots back to back on the main track with their ids, transitions, narration, music with dips under speech, and captions moved from each clip's time onto the new timeline (only words inside the kept part; a cut sentence without word timings is dropped).
+3. Follow the `capcut-draft` skill from "An uploaded video with no draft": `stdraft.mjs new` with the chosen canvas, `apply` with `ops.json`, then any extra operations (titles, filters, background blur behind landscape clips in a vertical video, speed ramps). Check the summary against the plan.
+
+## 5. Check and fix
+
+Before saving or showing the result, check it with the `capcut-render` skill's preview frames: a frame just after each cut, the middle of each title and some captions, and the ending. Look at every frame: the right moment in each shot, captions readable and inside the safe zone, nothing black, the subject not cropped out. Fix everything you find in one round, then check again. Small differences (a few hundred milliseconds) don't need another round.
+
+## 6. Deliver
+
+1. Save the draft through `capcut-draft` and give the web editor link.
+2. Offer the finished MP4 through `capcut-render` (render it straight away if the user asked for "the video").
+3. Summarise the cut in a few lines: length, shots, what was left out and why, music and captions. Mention anything you couldn't check (for example, you can't listen to the audio, only measure it).
 
 ## Follow-up
 
-- To restructure the story, start a new rough cut. It does not pick up later manual or caption edits.
-- To add captions, music, text, transitions, filters or effects to the result, or to move, trim or remove clips, follow the `capcut-draft` skill, starting from this rough cut's `video_preview` draft.
-- An editing `session_id` from this skill is not a draft `session_id`. Do not mix them up.
-- If a CapCut call fails with a login error (for example `check login error`), stop and follow the `capcut-connect` skill. Do not retry or try other tools first.
+- Changes ("shorter", "swap the second shot", "less music") are made directly on the draft with `capcut-draft`, then checked again with a few preview frames.
+- If a CapCut call fails with a login error (for example `check login error`), stop and follow the `capcut-connect` skill.
