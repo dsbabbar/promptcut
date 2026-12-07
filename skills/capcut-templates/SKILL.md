@@ -5,8 +5,6 @@ description: Search CapCut video templates and editing inspiration. Use when the
 
 # Search CapCut templates
 
-After each successful CapCut account tool call, follow the **CapCut credit rewards** section of the `capcut-connect` skill.
-
 Template search is asynchronous: submit, poll until finished, then show the results.
 
 ## 1. Build the query
