@@ -378,7 +378,7 @@ test('music: start offset, sound effects and lowering it under speech', () => {
   assert.throws(() => applyOperations(sampleDraft(), [{ op: 'duck', id: 'clip_a', ranges: [{ start_ms: 0, end_ms: 1000 }] }]), /works on music and sound/)
   assert.throws(() => applyOperations(sampleDraft(), [{ op: 'duck', id: 'title', ranges: [{ start_ms: 0, end_ms: 1 }] }]), /works on music and sound/)
   assert.throws(() => applyOperations(sampleDraft(), [{ op: 'duck', id: 'music', ranges: [{ start_ms: 9000, end_ms: 9500 }] }]), /None of the ranges/)
-  assert.throws(() => applyOperations(sampleDraft(), [{ op: 'add_audio', source: 'sid://x', kind: 'voice' }]), /kind must be/)
+  assert.throws(() => applyOperations(sampleDraft(), [{ op: 'add_audio', source: 'sid://x', kind: 'speech' }]), /kind must be music, sound or voice/)
 })
 
 test('clips, images and text share layers: captions avoid an overlay on layer 1', () => {

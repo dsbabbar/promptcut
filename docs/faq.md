@@ -132,11 +132,11 @@ Uploading uses CapCut's `capcut_asset_upload_credential` tool, which issues shor
 
 | Free | Can cost credits |
 | --- | --- |
-| Template search, material search, uploads, saving files, draft editing, subtitle export | Image and video generation, AI rough cuts, and possibly captions depending on your plan |
+| Template search, material search, uploads, saving files, draft editing, rough cuts built by Claude, subtitle export | Image and video generation, and possibly captions, cloud rendering, voiceovers and noise removal depending on your plan |
 
 ### Will promptcut spend credits without asking?
 
-Not for image or video generation. promptcut shows CapCut's exact quote and waits for your yes, and it never resubmits a request, so you aren't charged twice. If a generation fails, CapCut normally refunds it. **AI rough cuts are the exception:** CapCut doesn't provide a quote before they start.
+Not for image or video generation. promptcut shows CapCut's exact quote and waits for your yes, and it never resubmits a request, so you aren't charged twice. If a generation fails, CapCut normally refunds it. For cloud rendering, voiceovers and noise removal, CapCut decides whether to charge: if it asks for confirmation or a purchase, Claude shows CapCut's exact quote or link and waits. It never guesses a price.
 
 ### Why do generated images have an "AI" label?
 
