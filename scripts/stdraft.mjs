@@ -1301,6 +1301,63 @@ export function summarize(draft) {
   return lines.join('\n')
 }
 
+// ------------------------------------------------------------------ cloud rendering
+
+// Media and material sources CapCut's cloud renderer can read: uploads (vid, tos), library audio (sid), library
+// materials (vimo) and cloud assets (asset://, except local-only ones).
+const RENDERABLE = /^(vid|tos|sid|vimo):\/\/\S+$|^asset:\/\/(?!local\/)\S+$/
+
+// Prepares a draft for CapCut's cloud renderer (codeact_render_submit, codeact_preview_frames_submit). Returns a
+// copy that the renderer accepts, what was changed, and anything that must be fixed first. The renderer can't tell
+// audio and pictures apart by layer number: an audio track on the same number as a clip, image, text or effect
+// playing at the same time breaks the picture, so such audio moves to a number nothing visual uses.
+export function renderReady(input) {
+  const draft = clone(input)
+  const problems = validate(draft)
+  const rootId = draft.segments.find(s => s?.type === 'DRAFT')?.id
+  for (const s of draft.segments) {
+    const a = s.attributes ?? {}
+    for (const key of ['source', 'font', 'flower', 'bubble', 'transition', 'blend_mode']) {
+      const value = a[key]
+      if (typeof value !== 'string' || !value) continue
+      if (!RENDERABLE.test(value)) problems.push(`${s.id} has ${key} "${value.slice(0, 60)}", which CapCut's renderer can't read; upload it or use a CapCut library resource`)
+    }
+  }
+  const changes = []
+  const pictures = visuals(draft)
+  const audio = draft.segments.filter(s => s.type === 'AUDIO' && s.parent_id === rootId && s.timeline && Number.isInteger(s.layout?.layer))
+  const pictureLayers = new Set(pictures.map(s => s.layout.layer))
+  const clash = s => pictures.some(v => v.layout.layer === s.layout.layer && overlaps(v.timeline, s.timeline))
+  for (const s of audio) {
+    if (!clash(s)) continue
+    const from = s.layout.layer
+    let layer = Math.max(AUDIO_LAYER_BASE, ...pictureLayers, ...audio.map(x => x.layout.layer)) + 1
+    while (audio.some(x => x !== s && x.layout.layer === layer && overlaps(x.timeline, s.timeline))) layer++
+    s.layout.layer = layer
+    changes.push(`Moved audio ${s.id} from layer ${from} to ${layer}, away from pictures on layer ${from}`)
+  }
+  return { draft, changes, problems, duration_ms: draftDuration(draft) }
+}
+
+// Moments worth checking in preview frames: just after each main-track clip starts, the middle of each text,
+// caption or template, and just before the end. At most `max`, in order, all inside the video.
+export function previewTimes(draft, max = 12) {
+  const end = draftDuration(draft)
+  if (end <= 0) return []
+  const times = new Set()
+  for (const s of visuals(draft)) {
+    const t = s.timeline
+    if (s.type === 'VIDEO' && s.layout.layer === 0) times.add(t['start.ms'] + Math.min(500, Math.floor(t['duration.ms'] / 2)))
+    else if (['TEXT', 'SUBTITLE_TEMPLATE', 'TEXT_TEMPLATE'].includes(s.type)) times.add(t['start.ms'] + Math.floor(t['duration.ms'] / 2))
+  }
+  times.add(Math.max(0, end - 200))
+  let list = [...times].filter(t => t >= 0 && t < end).sort((a, b) => a - b)
+  // Keep the moments at least half a second apart, then thin evenly to the limit.
+  list = list.filter((t, i) => i === 0 || t - list[i - 1] >= 500)
+  if (list.length > max) list = Array.from({ length: max }, (_, i) => list[Math.round((i * (list.length - 1)) / (max - 1))])
+  return [...new Set(list)]
+}
+
 // ------------------------------------------------------------------ CLI
 
 function readJson(file) {
@@ -1318,8 +1375,8 @@ function parseArgs(argv) {
 
 function main() {
   const [command, ...rest] = process.argv.slice(2)
-  if (!['new', 'summary', 'validate', 'apply'].includes(command)) {
-    console.log('Usage:\n  stdraft.mjs new      --width 1080 --height 1920 --out draft.json\n  stdraft.mjs summary  --in draft.json\n  stdraft.mjs validate --in draft.json\n  stdraft.mjs apply    --in draft.json --ops ops.json --out new.json')
+  if (!['new', 'summary', 'validate', 'apply', 'render-ready'].includes(command)) {
+    console.log('Usage:\n  stdraft.mjs new          --width 1080 --height 1920 --out draft.json\n  stdraft.mjs summary      --in draft.json\n  stdraft.mjs validate     --in draft.json\n  stdraft.mjs apply        --in draft.json --ops ops.json --out new.json\n  stdraft.mjs render-ready --in draft.json --out render.json')
     process.exitCode = command ? 1 : 0
     return
   }
@@ -1339,6 +1396,16 @@ function main() {
     const errors = validate(draft)
     console.log(JSON.stringify({ valid: errors.length === 0, errors }))
     if (errors.length) process.exitCode = 1
+  } else if (command === 'render-ready') {
+    if (!args.out) throw new Error('render-ready needs --out')
+    const { draft: ready, changes, problems, duration_ms } = renderReady(draft)
+    if (problems.length) {
+      console.log(JSON.stringify({ success: false, problems }))
+      process.exitCode = 1
+      return
+    }
+    fs.writeFileSync(args.out, JSON.stringify(ready), 'utf8')
+    console.log(JSON.stringify({ success: true, out: args.out, duration_ms, changes, suggested_preview_times_ms: previewTimes(ready) }))
   } else {
     if (!args.ops || !args.out) throw new Error('apply needs --ops and --out')
     const { draft: edited, changes } = applyOperations(draft, readJson(args.ops))

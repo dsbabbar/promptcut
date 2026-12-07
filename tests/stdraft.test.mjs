@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { applyOperations, curveAverageSpeed, sourceLength, draftDuration, fontProblems, newDraft, summarize, validate } from '../scripts/stdraft.mjs'
+import { applyOperations, curveAverageSpeed, previewTimes, renderReady, sourceLength, draftDuration, fontProblems, newDraft, summarize, validate } from '../scripts/stdraft.mjs'
 
 const script = fileURLToPath(new URL('../scripts/stdraft.mjs', import.meta.url))
 
@@ -626,4 +626,31 @@ test('0.5.0: source length follows CapCut: playback times speed, rounded down fo
   const c = applyOperations(sampleDraft(), [{ op: 'set_speed', id: 'clip_b', speed: 1.25 }]).draft.segments.find(s => s.id === 'clip_b')
   assert.equal(c.timeline['duration.ms'], 1600)
   assert.equal(c.attributes['end.ms'] - c.attributes['start.ms'], 2000)
+})
+
+test('0.6.0: render-ready moves audio off layers that pictures use, and refuses local media', () => {
+  const d = sampleDraft()
+  d.segments.find(s => s.id === 'music').layout.layer = 1000 // the same number as the title, as CapCut read-backs can give
+  const { draft, changes, problems } = renderReady(d)
+  assert.deepEqual(problems, [])
+  const music = draft.segments.find(s => s.id === 'music')
+  assert.ok(music.layout.layer > 1000)
+  assert.match(changes[0], /Moved audio music from layer 1000/)
+  assert.equal(d.segments.find(s => s.id === 'music').layout.layer, 1000, 'the input is not changed')
+  assert.deepEqual(renderReady(sampleDraft()).changes, [], 'nothing to move')
+  const local = sampleDraft()
+  local.segments[1].attributes.source = 'C:/Users/me/clip.mp4'
+  local.segments[4].attributes.font = 'fontfile://Arial'
+  const bad = renderReady(local).problems.join('\n')
+  assert.match(bad, /clip_a has source/)
+  assert.match(bad, /title has font/)
+  const asset = sampleDraft(); asset.segments[1].attributes.source = 'asset://local/123'
+  assert.match(renderReady(asset).problems.join(), /can't read/)
+})
+
+test('0.6.0: preview times cover clip starts, text and the ending, inside the video', () => {
+  const times = previewTimes(sampleDraft())
+  assert.deepEqual(times, [500, 1000, 3500, 4800])
+  assert.ok(previewTimes(sampleDraft(), 2).length <= 2)
+  assert.deepEqual(previewTimes(newDraft(1080, 1920)), [])
 })

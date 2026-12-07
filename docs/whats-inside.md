@@ -71,6 +71,7 @@ CapCut built these servers for AI assistants. The official CapCut x Codex plugin
 | `capcut-upload` | Send local videos, audio and images to CapCut |
 | `capcut-draft` | Add or change text, captions, music, clips and images in a CapCut draft |
 | `capcut-slides` | Make, present and export slide decks, and turn a deck into a CapCut slideshow video |
+| `capcut-render` | Render a draft to a finished MP4 on CapCut's servers, or render preview frames so Claude can check its edits |
 | `capcut-motion` | Make animated explainers, titles and motion graphics with HyperFrames, assembled into a CapCut draft |
 
 You don't need to name a skill. Describe what you want, and Claude picks the right one.

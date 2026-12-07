@@ -8,7 +8,7 @@
 
 promptcut is a **Claude Code plugin**: one installable package. CapCut runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for AI assistants, and promptcut connects Claude Code to it. promptcut does not include an MCP server of its own. The plugin adds:
 
-- **10 skills:** instructions that teach Claude the right CapCut workflows and rules
+- **11 skills:** instructions that teach Claude the right CapCut workflows and rules
 - **6 scripts:** local helpers for uploads, draft editing, subtitle files, saving results, slide decks and motion videos
 - **1 hook:** a setup check that runs when a chat starts
 
@@ -93,6 +93,7 @@ Questions? See the [FAQ](docs/faq.md) and [Known issues](docs/known-issues.md). 
 | Canvas, blend and cutout | "Make this a 9:16 reel, blend the light-leak clip in with Screen and cut me out of the background" | Available (Screen blend fixed in 0.4.1; cutout shows in the desktop app) |
 | Slide decks | "Make a 10-slide pitch deck from these notes and export a PDF" | New: HTML decks with presenter view; PDF, PNG and PowerPoint export |
 | Slideshow video | "Turn this deck into a video with calm music" | New: builds a CapCut draft with one image per slide |
+| Cloud rendering | "Render the finished video" or "check how the captions look" | New in 0.6.0: CapCut renders the draft to an MP4 on its servers (Claude saves it on your computer), or renders still frames for Claude to check its work. Not yet checked with a real account |
 | Motion videos | "Make a 20-second animated explainer of how our referral program works, 9:16, with upbeat music" | New in 0.5.0: shots written as HTML and rendered with HyperFrames on your computer, assembled into a CapCut draft. Not yet checked with a real account |
 
 **CapCut Credits:** some features spend CapCut credits. promptcut always shows the quoted cost and waits for your approval before any paid generation.
