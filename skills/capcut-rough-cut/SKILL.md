@@ -5,9 +5,11 @@ description: Create an AI rough cut with CapCut from video clips and images, suc
 
 # AI rough cut with CapCut
 
-Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. After each successful CapCut account tool call, follow the **CapCut credit rewards** section of the `capcut-connect` skill.
+Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes.
 
 CapCut's editing agent builds a first cut from uploaded clips and images, sometimes asking for decisions along the way.
+
+**CapCut is retiring this tool.** Since its v36 plugin (December 2026), CapCut tells its own assistant not to start new AI Lab rough cuts with `capcut_ailab_start_edit`, and only to continue existing ones. The tool may still work, but CapCut no longer builds on it and could switch it off. If starting an edit fails with an unknown-tool, unsupported or retired error, tell the user plainly, and offer to build the cut with the `capcut-draft` skill instead: choose the shots from the clips (looking at frames and any transcript), propose the order and timings, and build the draft once they agree.
 
 ## Inputs
 
