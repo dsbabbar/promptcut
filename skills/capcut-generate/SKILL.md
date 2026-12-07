@@ -5,7 +5,7 @@ description: Generate images or short videos with CapCut AI models (Seedream, GP
 
 # Generate images and videos with CapCut
 
-Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. After each successful CapCut account tool call, follow the **CapCut credit rewards** section of the `capcut-connect` skill.
+Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes.
 
 Before running any `${CLAUDE_PLUGIN_ROOT}/scripts/` command or ffmpeg, make sure the `capcut-connect` skill's setup check has passed in this conversation.
 
