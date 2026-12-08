@@ -5,16 +5,15 @@ description: Connect Claude Code to a CapCut account, check that Node.js and ffm
 
 # Connect to CapCut
 
-promptcut uses two MCP servers hosted by CapCut:
+promptcut uses one MCP server hosted by CapCut:
 
 | Server | Purpose | Login |
 | --- | --- | --- |
-| `capcut` | Account tools: search, generation, captions, rough cuts, uploads, drafts | OAuth with the user's CapCut account |
-| `capcut-cards` | Display helpers such as template galleries | None |
+| `capcut` | Every CapCut tool: search, generation, captions, uploads, drafts, rendering, voice | OAuth with the user's CapCut account |
 
-CapCut's own plugin now serves everything, display helpers included, from the single `capcut` server, so a tool may be on either one. Look up tools by name on both. Public display tools working doesn't prove the account is signed in.
+Since 0.6.1 promptcut connects only this one server, as CapCut's own plugin does. Older versions also added `capcut-cards` for display cards that Claude Code can't show; it's no longer needed. Some display tools work without a sign-in, so a working display tool doesn't prove the account is signed in.
 
-Tools appear in Claude Code as `mcp__plugin_promptcut_capcut__<tool>` and `mcp__plugin_promptcut_capcut-cards__<tool>`. Match tools by the part after the last `__` so the workflow also works when a user added the servers by hand (for example `mcp__capcut__<tool>`).
+Tools appear in Claude Code as `mcp__plugin_promptcut_capcut__<tool>`. Match tools by the part after the last `__` so the workflow also works when a user added the servers by hand (for example `mcp__capcut__<tool>`).
 
 ## Setup check
 
@@ -68,7 +67,7 @@ On the first login error:
 
 Claude cannot complete the login itself. Tell the user to:
 
-- **Claude desktop app:** type `/mcp` (it opens **Settings → Connectors**), search for **promptcut**, open its **Connectors** tab, click **capcut** and connect it. Approve opening www.capcut.com, sign in in the browser, then click **Done**. Also add **capcut-cards**, which needs no sign-in. Then start a new session.
+- **Claude desktop app:** type `/mcp` (it opens **Settings → Connectors**), search for **promptcut**, open its **Connectors** tab, click **capcut** and connect it. Approve opening www.capcut.com, sign in in the browser, then click **Done**. Then start a new session. If an older setup also lists **capcut-cards**, leave it unconnected: it isn't used.
 - **Terminal:** run `/mcp`, select **capcut** (it may show as `plugin:promptcut:capcut`) and choose **Authenticate**. Sign in to CapCut in the browser window that opens, then return to Claude Code.
 
 ## Switch to a different CapCut account
