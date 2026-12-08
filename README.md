@@ -15,8 +15,7 @@ promptcut is a **Claude Code plugin**: one installable package. CapCut runs a ho
 See [What's inside promptcut](docs/whats-inside.md) for how the pieces fit together.
 
 ```
-Claude Code ── promptcut plugin ──┬── capcut        (your CapCut account, OAuth login)
-                                  └── capcut-cards  (result cards, no login)
+Claude Code ── promptcut plugin ──── capcut  (CapCut's tools, under your CapCut account, OAuth login)
 ```
 
 All AI generation, search and editing run on CapCut's servers under **your own CapCut account**. promptcut does not run its own backend and never sees your password.
@@ -57,7 +56,7 @@ Approve the command when Claude asks. Then start a new session and sign in to Ca
 
    If your terminal doesn't recognize `claude`, [install Claude Code](https://code.claude.com) first. Already in a Claude Code session in the terminal? Type `/plugin install promptcut --marketplace dsbabbar/promptcut` instead, confirm adding the marketplace if asked, and choose **Install for you (user scope)**. "Components will be discovered at installation" is normal. If asked, run `/reload-plugins`.
 2. **Sign in to CapCut** once. The sign-in is shared by both apps.
-   - **Claude desktop app:** type `/mcp` in a Code session (or open **Settings → Connectors**) and search for **promptcut**, not "capcut". Open **Promptcut**, go to its **Connectors** tab, click **capcut** and connect it. Approve opening www.capcut.com, sign in in your browser, then click **Done**. Then add **capcut-cards**, which needs no sign-in.
+   - **Claude desktop app:** type `/mcp` in a Code session (or open **Settings → Connectors**) and search for **promptcut**, not "capcut". Open **Promptcut**, go to its **Connectors** tab, click **capcut** and connect it. Approve opening www.capcut.com, sign in in your browser, then click **Done**.
    - **Terminal:** in a `claude` session, type `/mcp`, select **capcut** (it may show as `plugin:promptcut:capcut`), and choose **Authenticate**. Sign in to CapCut in the browser window that opens.
 3. **Start a new session** and ask for what you want:
    - **Terminal:** run `claude` in the folder where you'll work.
@@ -162,7 +161,7 @@ Then sign in with `/mcp` and try requests as a user would. If you also installed
 | Path | Contents |
 | --- | --- |
 | `.claude-plugin/` | Plugin and marketplace manifests, and the icon |
-| `.mcp.json` | Addresses of CapCut's two MCP servers |
+| `.mcp.json` | Address of CapCut's MCP server |
 | `skills/<name>/SKILL.md` | One folder per skill. The `description` line decides when Claude uses it, and the body holds the workflow and rules. |
 | `scripts/` | Node.js helpers (upload, draft editing, subtitles, downloads). Built-in modules only, no npm dependencies. |
 | `hooks/` | The session-start setup check |
