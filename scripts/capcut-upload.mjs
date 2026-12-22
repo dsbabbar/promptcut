@@ -303,7 +303,31 @@ async function uploadImage(item, session, fetchImpl) {
     method: 'POST', headers: { ...commitSigned.headers, 'content-type': 'application/json' }, body: commitBody,
   }, 'commit'), 'commit'), 'commit')
   const uri = committed.Results?.[0]?.Uri ?? committed.PluginResult?.[0]?.ImageUri ?? store.StoreUri
-  return { uri }
+  const cloud_import = await importImage(uri, session.image_finalize, fetchImpl)
+  return cloud_import ? { uri, cloud_import } : { uri }
+}
+
+// Some upload sessions let an uploaded image be added to the user's CapCut cloud space. The image is already
+// uploaded and usable by now, so nothing here may fail the upload. Returns null when CapCut didn't offer it.
+async function importImage(uri, finalize, fetchImpl) {
+  const url = trustedFinalizeUrl(finalize?.url)
+  if (!url || !finalize.token) return null
+  try {
+    const response = await request(fetchImpl, url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${finalize.token}`, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ uri }),
+    }, 'image import')
+    const body = await readJson(response, 'image import')
+    if (!response.ok || body.status !== 'success' || body.uri !== uri) return { status: 'unknown', error: 'CapCut did not confirm the import' }
+    const result = { status: body.cloud_import_status ?? 'unknown' }
+    if (body.cloud_import_error) result.error = body.cloud_import_error
+    if (body.workspace_id) result.workspace_id = body.workspace_id
+    if (body.asset_id) result.asset_id = body.asset_id
+    return result
+  } catch {
+    return { status: 'unknown', error: 'The import request failed' }
+  }
 }
 
 // ------------------------------------------------------------------ batch

@@ -81,7 +81,7 @@ Questions? See the [FAQ](docs/faq.md) and [Known issues](docs/known-issues.md). 
 | Video generation | "Make a 5-second clip of waves at sunset" | Available |
 | Material search | "Find upbeat background music and a bold title font" | Available |
 | Auto captions | "Add English captions to this video and give me an SRT" | Available |
-| Rough cuts | "Cut these clips into a 30-second highlight reel" | Rebuilt in 0.6.0: Claude looks at the clips and transcript, proposes the cut, builds the draft and checks it with preview frames (CapCut retired its AI Lab rough cut). Not yet checked with a real account |
+| Rough cuts | "Cut these clips into a 30-second highlight reel" | Rebuilt in 0.6.0: Claude looks at the clips and transcript, proposes the cut, builds the draft and checks it with preview frames. Or ask for "CapCut's AI rough cut" to have CapCut's AI make it. Not yet checked with a real account |
 | Local uploads | "Use ./footage/intro.mp4 as the reference" | Available |
 | Draft editing | "Add the music and captions to my draft" | Available (drafts sync to every CapCut app signed in to your account) |
 | Overlays and styling | "Put my logo bottom-right, fill the background behind the landscape clip with a blur, and give the title a black outline" | Available |

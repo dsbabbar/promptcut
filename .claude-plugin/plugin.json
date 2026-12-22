@@ -1,6 +1,6 @@
 {
   "name": "promptcut",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Unofficial community plugin that connects Claude Code to CapCut's AI video tools: template search, image and video generation, captions, rough cuts built by Claude, uploads, draft editing, cloud rendering, voiceovers, motion videos rendered with HyperFrames, and slide decks that export to PDF, PowerPoint or a CapCut slideshow video. Not affiliated with CapCut or ByteDance.",
   "author": {
     "name": "dsbabbar",

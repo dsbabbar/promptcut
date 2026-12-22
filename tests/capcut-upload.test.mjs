@@ -187,3 +187,33 @@ test('proxy support needs Node 22.21+ or 24.5+', () => {
   assert.equal(proxySupported('25.0.0'), true)
   assert.equal(proxySupported('20.18.0'), false)
 })
+
+test('images join the CapCut cloud space when offered, and never fail the upload', async () => {
+  const [image] = tempFiles({ 'cover.png': 'png' })
+  const ticket = 'abcdefghijklmnopqrstuA'
+  const run = async (offer, reply) => {
+    const { fetchImpl } = fakeCapCut(fakeSession(offer ? { image_finalize: offer } : {}))
+    const sent = []
+    const wrapped = async (url, options) => {
+      if (url !== FINALIZE_URL) return fetchImpl(url, options)
+      sent.push(options)
+      return reply()
+    }
+    return { out: (await uploadAll(ticket, [image], { fetchImpl: wrapped })).results[0], sent }
+  }
+  const json = body => () => new Response(JSON.stringify(body), { status: 200 })
+  const offer = { url: FINALIZE_URL, token: 'image-token' }
+
+  const good = await run(offer, json({ status: 'success', uri: 'bucket/img', cloud_import_status: 'pending', workspace_id: 'w1', asset_id: 'a1' }))
+  assert.deepEqual(good.out.cloud_import, { status: 'pending', workspace_id: 'w1', asset_id: 'a1' })
+  assert.deepEqual(JSON.parse(good.sent[0].body), { uri: 'bucket/img' })
+  assert.equal(good.sent[0].headers.authorization, 'Bearer image-token')
+
+  const wrong = await run(offer, json({ status: 'success', uri: 'bucket/other' }))
+  assert.deepEqual([wrong.out.success, wrong.out.uri, wrong.out.cloud_import.status], [true, 'bucket/img', 'unknown'])
+
+  const none = await run(null, json({}))
+  assert.equal('cloud_import' in none.out, false)
+  const untrusted = await run({ url: 'https://evil.example/api/external_mcp/upload/finalize', token: 't' }, json({}))
+  assert.deepEqual([untrusted.out.success, 'cloud_import' in untrusted.out, untrusted.sent.length], [true, false, 0])
+})

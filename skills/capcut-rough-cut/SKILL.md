@@ -1,13 +1,15 @@
 ---
 name: capcut-rough-cut
-description: Cut the user's video clips and photos into a finished edit, such as a highlight reel, a vlog, a short for social media, a tightened talk or interview, or a story restructured from footage. Claude watches the material, proposes a cut, builds it as a CapCut draft, checks it with preview frames and can render the MP4. Use when footage should be cut, assembled or restructured, not for adding captions or music to an unchanged video.
+description: Cut the user's video clips and photos into a finished edit, such as a highlight reel, a vlog, a short for social media, a tightened talk or interview, or a story restructured from footage. Claude watches the material, proposes a cut, builds it as a CapCut draft, checks it with preview frames and can render the MP4. Also covers CapCut's own AI rough cut (AI Lab) when the user asks for it by name. Use when footage should be cut, assembled or restructured, not for adding captions or music to an unchanged video.
 ---
 
 # Rough cuts: Claude cuts the footage
 
 Before the first CapCut account step in this conversation, check the sign-in with `capcut_get_profile` as the `capcut-connect` skill describes. Make sure the `capcut-connect` skill's setup check has passed before running scripts or ffmpeg.
 
-Claude makes the editing decisions itself: it looks at the clips, reads what's said, proposes the cut, builds it as a CapCut draft, checks it and fixes it. This replaces CapCut's AI Lab rough cut, which CapCut stopped using for new edits in its v36 plugin. Don't call `capcut_ailab_start_edit`; continue an AI Lab task only if one was already started in this conversation.
+Claude makes the editing decisions itself: it looks at the clips, reads what's said, proposes the cut, builds it as a CapCut draft, checks it and fixes it. This is how CapCut's own plugin edits in its working modes too.
+
+**CapCut's AI rough cut (AI Lab)** is the alternative, where CapCut's AI makes the cut on its servers. Use it only when the user asks for CapCut's own AI, or a task was already started that way; then follow [ai-lab.md](ai-lab.md) instead of the steps below. Never switch to it on your own, including when a step below fails.
 
 ## 1. Brief
 

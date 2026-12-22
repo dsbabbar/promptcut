@@ -130,7 +130,7 @@ Uploading uses CapCut's `capcut_asset_upload_credential` tool, which issues shor
 
 ### Will promptcut spend credits without asking?
 
-Not for image or video generation. promptcut shows CapCut's exact quote and waits for your yes, and it never resubmits a request, so you aren't charged twice. If a generation fails, CapCut normally refunds it. For cloud rendering, voiceovers and noise removal, CapCut decides whether to charge: if it asks for confirmation or a purchase, Claude shows CapCut's exact quote or link and waits. It never guesses a price.
+Not for image or video generation. promptcut shows CapCut's exact quote and waits for your yes, and it never resubmits a request, so you aren't charged twice. If a generation fails, CapCut normally refunds it. For cloud rendering, voiceovers and noise removal, CapCut decides whether to charge: if it asks for confirmation or a purchase, Claude shows CapCut's exact quote or link and waits. It never guesses a price. **CapCut's AI rough cut is the exception:** CapCut gives no quote before it starts, so Claude tells you that and asks first. It runs only if you ask for it by name.
 
 ### Why do generated images have an "AI" label?
 
