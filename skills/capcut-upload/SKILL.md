@@ -48,7 +48,7 @@ Never upload files the user didn't ask for, and don't open or read other files w
    Never put the ticket in command arguments, files or replies. Large videos can take several minutes. Progress lines go to stderr.
 4. **Read the results.** The script prints `{"success": ..., "results": [...]}` with one entry per file:
    - video or audio: `vid`, and `public: true` once CapCut has finalized it
-   - image: `uri`
+   - image: `uri`, plus `cloud_import` when CapCut offered to add it to the user's CapCut cloud space: `status` (as CapCut returned it, or `unknown`) and any `workspace_id`, `asset_id` or `error`. The image works either way, so never upload it again because of `cloud_import`, and mention it only if the user wanted the image in their CapCut space.
    - failure: `success: false` and an `error`
 
 Keep every returned `vid` and `uri` in the conversation, with its file name, for later steps. Never upload a file again once it has a `vid` or `uri`.
